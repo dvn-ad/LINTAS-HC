@@ -1,8 +1,17 @@
+import os
+# Configure thread limits before importing any ML modules to prevent thread deadlocks and thrashing in uvicorn/asyncio
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["MKL_NUM_THREADS"] = "1"
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
+os.environ["NUMEXPR_NUM_THREADS"] = "1"
+
 import hashlib
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 import uvicorn
+from fastapi.concurrency import run_in_threadpool
 
 from fastapi import FastAPI, HTTPException, File, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -27,7 +36,7 @@ app = FastAPI(title="Validation Intelligence Layer API", version="0.1.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=["http://localhost:3000", "http://localhost:3005"],
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
 )
@@ -92,10 +101,10 @@ async def extract_documents(commercial_invoice: Optional[UploadFile] = File(None
         return response
     
     try:
-        return run_pipeline(files)
+        return await run_in_threadpool(run_pipeline, files)
     except ExtractError as e:
         return _error_response(e.error_code, e.message, e.details, e.status_code)
-    except _error_response as e:
+    except Exception as e:
         return _error_response("OCR_PIPELINE_FAILURE", str(e), status_code=500)
     
 
@@ -111,11 +120,14 @@ async def validate_declaration(payload: ValidationRequest):
 
 @app.post("/api/predict-hs-code")
 async def predict_hs_code_endpoint(payload: PredictHsCodeRequest):
-    return predict_hs_code(
-        payload.item_description, 
-        payload.country_of_origin or "", 
-        payload.unit_of_measure or "",
-    )
+    try:
+        return predict_hs_code(
+            payload.item_description, 
+            payload.country_of_origin or "", 
+            payload.unit_of_measure or "",
+        )
+    except RuntimeError as e:
+        return _error_response("MODEL_UNAVAILABLE", str(e), status_code=503)
 
 @app.post("/api/submit-ceisa")
 async def submit_ceisa(payload: SubmitCeisaRequest):
@@ -199,11 +211,17 @@ async def healt():
     except Exception:
         checks["docling"] = "not_loaded"
 
-    # Never implemented in this codebase (src/module has no layoutlmv3 or
-    # table_transformer modules) - reported honestly, but not treated as
-    # critical so the endpoint doesn't permanently read "degraded".
-    checks["layoutlmv3"] = "not_loaded"
-    checks["table_transformer"] = "not_loaded"
+    try:
+        from ..module.layoutlm_module import LayoutLMModule
+        checks["layoutlmv3"] = "loaded"
+    except Exception:
+        checks["layoutlmv3"] = "not_loaded"
+
+    try:
+        from ..module.table_transformer_module import TableTransformerModule
+        checks["table_transformer"] = "loaded"
+    except Exception:
+        checks["table_transformer"] = "not_loaded"
 
     checks["xgboost_model"] = "loaded" if engine.risk_scorer.explainer is not None else "not_loaded"
 

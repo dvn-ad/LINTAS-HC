@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // Typed fetch wrappers matching docs/API_CONTRACT.md exactly. Do not invent
 // endpoints, fields, or shapes here — update API_CONTRACT.md first.
-const BASE_URL = "/api/backend";
+const BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "/api/backend";
 
 const ErrorResponseSchema = z.object({
   error_code: z.string(),
@@ -18,6 +18,20 @@ const HealthResponseSchema = z.object({
   recommendation: z.string().optional(),
 });
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
+
+async function handleResponseError(res: Response): Promise<never> {
+  const text = await res.text();
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw {
+      error_code: "SERVER_ERROR",
+      message: text || `HTTP error ${res.status}: ${res.statusText}`,
+    };
+  }
+  throw ErrorResponseSchema.parse(json);
+}
 
 export async function getHealth(): Promise<HealthResponse> {
   const res = await fetch(`${BASE_URL}/health`);
@@ -76,7 +90,7 @@ export async function extractDocuments(files: {
   formData.append("bill_of_lading", files.bill_of_lading);
 
   const res = await fetch(`${BASE_URL}/extract`, { method: "POST", body: formData });
-  if (!res.ok) throw ErrorResponseSchema.parse(await res.json());
+  if (!res.ok) await handleResponseError(res);
   return ExtractResponseSchema.parse(await res.json());
 }
 
@@ -123,7 +137,7 @@ export async function validateDocuments(payload: {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  if (!res.ok) throw ErrorResponseSchema.parse(await res.json());
+  if (!res.ok) await handleResponseError(res);
   return ValidateResponseSchema.parse(await res.json());
 }
 
@@ -153,7 +167,7 @@ export async function predictHsCode(payload: {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  if (!res.ok) throw ErrorResponseSchema.parse(await res.json());
+  if (!res.ok) await handleResponseError(res);
   return PredictHsCodeResponseSchema.parse(await res.json());
 }
 
@@ -199,6 +213,6 @@ export async function submitCeisa(payload: {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  if (!res.ok) throw ErrorResponseSchema.parse(await res.json());
+  if (!res.ok) await handleResponseError(res);
   return SubmitCeisaResponseSchema.parse(await res.json());
 }

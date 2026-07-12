@@ -10,3 +10,5 @@ docling
 ollama
 paddleocr
 paddlepaddle
+python-multipart
+timm

@@ -12,7 +12,7 @@ class ConfidenceEngine:
         self.cross_doc_validator = CrossDocumentValidator()
         self.risk_scorer = RiskScorer()
 
-    def process_declaration(self, docs: ExtractedDocuments, extraction_id: Optional[str]) -> Dict[str, Any]:
+    def process_declaration(self, docs: ExtractedDocuments, extraction_id: Optional[str] = None) -> Dict[str, Any]:
         # 1. Evaluate Permendag Rules
         rule_results = self.rule_engine.evaluate(docs)
         compliance_score = self.rule_engine.get_compliance_score(rule_results)
