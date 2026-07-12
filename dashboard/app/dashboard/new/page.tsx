@@ -5,6 +5,7 @@ import { IconPlus } from "@tabler/icons-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { Stepper } from "@/components/declaration/Stepper";
+import { useApp } from "@/components/shell/AppContext";
 import {
   UploadZone,
   EMPTY_SLOT_FILES,
@@ -51,6 +52,7 @@ function degradedMessage(errors: OcrError[]): string {
 const ALL_WAITING: StageStatus[] = Array(STAGE_COUNT).fill("waiting");
 
 export default function NewDeclarationPage() {
+  const { setIsExtracting } = useApp();
   const [phase, setPhase] = useState<Phase>("upload");
   const [files, setFiles] = useState<SlotFiles>(EMPTY_SLOT_FILES);
   const [statuses, setStatuses] = useState<StageStatus[]>(ALL_WAITING);
@@ -61,6 +63,13 @@ export default function NewDeclarationPage() {
     null,
   );
   const [extractError, setExtractError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setIsExtracting(phase === "processing");
+    return () => {
+      setIsExtracting(false);
+    };
+  }, [phase, setIsExtracting]);
 
   const allFilesPresent = Object.values(files).every(Boolean);
   const stages = PIPELINE_STAGES.map((stage, i) => ({
