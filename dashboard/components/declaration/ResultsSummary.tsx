@@ -32,6 +32,10 @@ export function ResultsSummary({
   const warningCount = validation.warnings.length;
   const hasWarnings = warningCount > 0;
 
+  const avgConfNormalized = fields.avgConfidence > 1.0 ? fields.avgConfidence / 100 : fields.avgConfidence;
+  const avgConfPercentage = (avgConfNormalized * 100).toFixed(1);
+  const cleanAvgConf = avgConfPercentage.endsWith(".0") ? avgConfPercentage.slice(0, -2) : avgConfPercentage;
+
   return (
     <div className="flex items-stretch gap-5">
       <Card>
@@ -64,7 +68,7 @@ export function ResultsSummary({
           {fields.fieldCount}
         </span>
         <span className="text-body-sm text-faint">
-          {Math.round(fields.avgConfidence * 100)}% average confidence
+          {cleanAvgConf}% average confidence
         </span>
       </Card>
 

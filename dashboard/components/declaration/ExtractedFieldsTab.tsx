@@ -16,8 +16,12 @@ function LegendItem({ dot, label }: { dot: string; label: string }) {
 
 export function ExtractedFieldsTab({
   documents,
+  onFieldChange,
+  readOnly = false,
 }: {
   documents: ExtractResponse["documents"];
+  onFieldChange?: (docKey: string, fieldKey: string, value: string, itemIndex?: number) => void;
+  readOnly?: boolean;
 }) {
   const { groups } = flattenExtractedFields(documents);
 
@@ -44,7 +48,16 @@ export function ExtractedFieldsTab({
             {group.title}
           </div>
           {group.rows.map((row, i) => (
-            <ConfidenceField key={`${group.title}-${i}`} {...row} />
+            <ConfidenceField
+              key={`${group.title}-${i}`}
+              {...row}
+              readOnly={readOnly}
+              onChange={
+                onFieldChange
+                  ? (val) => onFieldChange(row.documentKey, row.fieldKey, val, row.itemIndex)
+                  : undefined
+              }
+            />
           ))}
         </div>
       ))}

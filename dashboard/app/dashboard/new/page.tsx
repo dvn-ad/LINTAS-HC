@@ -71,6 +71,33 @@ export default function NewDeclarationPage() {
     };
   }, [phase, setIsExtracting]);
 
+  // Re-run validation when extraction fields are edited by the user
+  useEffect(() => {
+    if (phase !== "review" || !extraction) return;
+
+    let active = true;
+    const triggerValidation = async () => {
+      try {
+        const valResult = await validateDocuments({
+          extraction_id: extraction.extraction_id,
+          documents: extraction.documents,
+        });
+        if (active) {
+          setValidation(valResult);
+        }
+      } catch (e) {
+        console.error("Validation failed after edit:", e);
+      }
+    };
+
+    // Debounce validation trigger to avoid rapid API requests while typing
+    const timer = setTimeout(triggerValidation, 600);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [extraction, phase]);
+
   const allFilesPresent = Object.values(files).every(Boolean);
   const stages = PIPELINE_STAGES.map((stage, i) => ({
     name: stage.name,
@@ -237,6 +264,7 @@ export default function NewDeclarationPage() {
           extraction={extraction}
           validation={validation}
           hsPrediction={hsPrediction}
+          onExtractionChange={setExtraction}
         />
       )}
     </div>

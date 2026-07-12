@@ -52,8 +52,12 @@ function formatValue(value: unknown): string {
 export type ExtractedFieldRow = {
   label: string;
   value: string;
-  /** OCR confidence 0–1, or null when the stage did not score this field. */
+  rawValue: string;
+  /** OCR confidence 0–1 or 0–100, or null when the stage did not score this field. */
   confidence: number | null;
+  documentKey: string;
+  fieldKey: string;
+  itemIndex?: number;
 };
 
 export type ExtractedFieldGroup = { title: string; rows: ExtractedFieldRow[] };
@@ -61,7 +65,7 @@ export type ExtractedFieldGroup = { title: string; rows: ExtractedFieldRow[] };
 export type ExtractedFieldsSummary = {
   groups: ExtractedFieldGroup[];
   fieldCount: number;
-  /** Mean confidence over scored fields, 0–1. */
+  /** Mean confidence over scored fields. */
   avgConfidence: number;
 };
 
@@ -88,7 +92,14 @@ export function flattenExtractedFields(
         continue;
       const confidence =
         typeof scores[fieldKey] === "number" ? scores[fieldKey] : null;
-      rows.push({ label: labelFor(fieldKey), value: formatValue(value), confidence });
+      rows.push({
+        label: labelFor(fieldKey),
+        value: formatValue(value),
+        rawValue: value === null || value === undefined ? "" : String(value),
+        confidence,
+        documentKey: key,
+        fieldKey,
+      });
     }
 
     const items = Array.isArray(doc.items) ? doc.items : [];
@@ -99,7 +110,11 @@ export function flattenExtractedFields(
         rows.push({
           label: prefix + labelFor(fieldKey),
           value: formatValue(value),
+          rawValue: value === null || value === undefined ? "" : String(value),
           confidence: null,
+          documentKey: key,
+          fieldKey,
+          itemIndex: i,
         });
       }
     });
