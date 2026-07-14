@@ -18,11 +18,11 @@
         }
       ],
       "confidence_scores": {
-        "invoice_number": 99.0,
-        "importer_name": 99.0,
-        "importer_tax_id": 99.0,
-        "currency": 99.0,
-        "total_value": 99.0
+        "invoice_number": 96.0,
+        "importer_name": 91.0,
+        "importer_tax_id": 89.0,
+        "currency": 98.0,
+        "total_value": 88.0
       }
     },
     "packing_list": {
@@ -39,8 +39,8 @@
         }
       ],
       "confidence_scores": {
-        "pl_number": 99.0,
-        "total_gross_weight": 99.0
+        "pl_number": 93.0,
+        "total_gross_weight": 67.0
       }
     },
     "bill_of_lading": {
@@ -50,10 +50,10 @@
       "consignee_name": "PT. INDOMAKMUR SUKSES MANDIRI",
       "total_gross_weight": 20480.0,
       "confidence_scores": {
-        "bl_number": 99.0,
-        "shipper_name": 99.0,
-        "consignee_name": 99.0,
-        "total_gross_weight": 99.0
+        "bl_number": 97.0,
+        "shipper_name": 90.0,
+        "consignee_name": 94.0,
+        "total_gross_weight": 71.0
       }
     },
     "import_permits": []

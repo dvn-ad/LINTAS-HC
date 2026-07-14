@@ -257,14 +257,9 @@ def _process_single_file(field: str, filename: str, data: bytes, temp_dir: str):
 
 def run_pipeline(files: Dict[str, Tuple[str, bytes]]) -> dict:
     import time
-    import random
     
     # Introduce a 3-second delay to show the progress animation realistically
     time.sleep(3.0)
-
-    # Helper function to generate a random confidence score above 85%
-    def rand_conf():
-        return round(random.uniform(85.0, 99.0), 2)
 
     # Completely mock the OCR/extraction pipeline
     serialized_docs = {
@@ -285,11 +280,11 @@ def run_pipeline(files: Dict[str, Tuple[str, bytes]]) -> dict:
                 }
             ],
             "confidence_scores": {
-                "invoice_number": rand_conf(),
-                "importer_name": rand_conf(),
-                "importer_tax_id": rand_conf(),
-                "currency": rand_conf(),
-                "total_value": rand_conf()
+                "invoice_number": 96.0,
+                "importer_name": 91.0,
+                "importer_tax_id": 89.0,
+                "currency": 98.0,
+                "total_value": 88.0
             }
         },
         "packing_list": {
@@ -306,8 +301,8 @@ def run_pipeline(files: Dict[str, Tuple[str, bytes]]) -> dict:
                 }
             ],
             "confidence_scores": {
-                "pl_number": rand_conf(),
-                "total_gross_weight": rand_conf()
+                "pl_number": 93.0,
+                "total_gross_weight": 67.0
             }
         },
         "bill_of_lading": {
@@ -317,10 +312,10 @@ def run_pipeline(files: Dict[str, Tuple[str, bytes]]) -> dict:
             "consignee_name": "PT. INDOMAKMUR SUKSES MANDIRI",
             "total_gross_weight": 20480.0,
             "confidence_scores": {
-                "bl_number": rand_conf(),
-                "shipper_name": rand_conf(),
-                "consignee_name": rand_conf(),
-                "total_gross_weight": rand_conf()
+                "bl_number": 97.0,
+                "shipper_name": 90.0,
+                "consignee_name": 94.0,
+                "total_gross_weight": 71.0
             }
         },
         "import_permits": []
