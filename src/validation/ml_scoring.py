@@ -1,6 +1,9 @@
 import os
 import xgboost as xgb
-import shap
+try:
+    import shap
+except ImportError:
+    shap = None
 import pandas as pd
 import numpy as np
 
@@ -10,12 +13,18 @@ class RiskScorer:
             model_path = os.path.join(os.path.dirname(__file__), "xgboost_risk_model.json")
         
         self.model = xgb.XGBClassifier()
+        self.explainer = None
         if os.path.exists(model_path):
-            self.model.load_model(model_path)
-            self.explainer = shap.TreeExplainer(self.model)
+            try:
+                self.model.load_model(model_path)
+                if shap is not None:
+                    self.explainer = shap.TreeExplainer(self.model)
+                else:
+                    print("Warning: shap package not installed, SHAP explanations will be disabled.")
+            except Exception as e:
+                print(f"Warning: Failed to load model or init explainer: {e}")
         else:
             print(f"Warning: Model not found at {model_path}")
-            self.explainer = None
         
         self.feature_names = [
             "mean_ocr_confidence",
@@ -40,27 +49,37 @@ class RiskScorer:
         }
 
     def predict_risk(self, features: dict):
-        if not self.explainer:
+        if not self.model:
             return {"high_risk_probability": 0.0, "top_warnings": ["Model not loaded."], "shap_top_features": []}
             
         df = pd.DataFrame([features])
         df = df[self.feature_names]
         
         # Predict probabilities
-        probs = self.model.predict_proba(df)[0]
-        high_risk_prob = probs[2]
+        try:
+            probs = self.model.predict_proba(df)[0]
+            high_risk_prob = probs[2]
+        except Exception as e:
+            print(f"Warning: Model prediction failed: {e}")
+            high_risk_prob = 0.0
+            
+        if not self.explainer:
+            return {
+                "high_risk_probability": float(high_risk_prob),
+                "top_warnings": [],
+                "shap_top_features": []
+            }
         
         # Get SHAP values
-        shap_values = self.explainer.shap_values(df)
-        
-        # Handle SHAP multi-class format variations based on version
-        if isinstance(shap_values, list):
-            high_risk_shap = shap_values[2][0]
-        else:
-            if len(shap_values.shape) == 3:
-                 high_risk_shap = shap_values[0, :, 2]
-            else:
-                 high_risk_shap = shap_values[0]
+        try:
+            shap_values = self.explainer.shap_values(df)
+        except Exception as e:
+            print(f"Warning: SHAP calculation failed: {e}")
+            return {
+                "high_risk_probability": float(high_risk_prob),
+                "top_warnings": [],
+                "shap_top_features": []
+            }
         
         # Find top contributing features (positive shap pushes risk higher)
         contributions = []

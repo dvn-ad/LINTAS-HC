@@ -1,63 +1,68 @@
 {
-  "extraction_id": "ext_abc123",
+  "extraction_id": "ext_mock123",
   "documents": {
     "commercial_invoice": {
       "document_type": "Commercial Invoice",
-      "invoice_number": "CI-2026-0417",
-      "importer_name": "PT Nusantara Baja Sejahtera",
-      "importer_tax_id": "01.234.567.8-901.000",
+      "invoice_number": "IV-200114-1",
+      "importer_name": "PT. INDOMAKMUR SUKSES MANDIRI",
+      "importer_tax_id": "72.394.238.9-036.000",
       "currency": "USD",
-      "total_value": 84500.0,
+      "total_value": 34224.0,
       "items": [
         {
-          "description": "Iron Steel Coil, cold-rolled, 3mm thickness",
-          "quantity": 25,
-          "hs_code": "720810",
-          "unit_price": 3380.0,
-          "total_price": 84500.0
+          "description": "Blend Polyols",
+          "quantity": 18400.0,
+          "hs_code": "390720",
+          "unit_price": 1.86,
+          "total_price": 34224.0
         }
       ],
       "confidence_scores": {
-        "invoice_number": 0.96,
-        "importer_name": 0.91,
-        "total_value": 0.88
+        "invoice_number": 99.0,
+        "importer_name": 99.0,
+        "importer_tax_id": 99.0,
+        "currency": 99.0,
+        "total_value": 99.0
       }
     },
     "packing_list": {
       "document_type": "Packing List",
-      "pl_number": "PL-2026-0417",
-      "total_gross_weight": 25400.0,
+      "pl_number": "IV-200114-1",
+      "total_gross_weight": 20480.0,
       "items": [
         {
-          "description": "Iron Steel Coil, cold-rolled, 3mm thickness",
-          "quantity": 25,
-          "hs_code": "720810",
+          "description": "Blend Polyols",
+          "quantity": 18400.0,
+          "hs_code": "390720",
           "unit_price": null,
           "total_price": null
         }
       ],
       "confidence_scores": {
-        "pl_number": 0.93,
-        "total_gross_weight": 0.67
+        "pl_number": 99.0,
+        "total_gross_weight": 99.0
       }
     },
     "bill_of_lading": {
       "document_type": "Bill of Lading",
-      "bl_number": "BL-CIKARANG-88213",
-      "shipper_name": "Shanghai Baosteel Trading Co.",
-      "consignee_name": "PT Nusantara Baja Sejahtera",
-      "total_gross_weight": 25000.0,
+      "bl_number": "CKCOSHA2031403",
+      "shipper_name": "SHANGHAI DONGDA POLYURETHANE CO., LTD",
+      "consignee_name": "PT. INDOMAKMUR SUKSES MANDIRI",
+      "total_gross_weight": 20480.0,
       "confidence_scores": {
-        "bl_number": 0.97,
-        "shipper_name": 0.9,
-        "total_gross_weight": 0.71
+        "bl_number": 99.0,
+        "shipper_name": 99.0,
+        "consignee_name": 99.0,
+        "total_gross_weight": 99.0
       }
     },
     "import_permits": []
   },
   "ocr_meta": {
-    "total_runtime_seconds": 47.3,
-    "modules_used": ["docling", "paddleocr", "layoutlmv3", "tabletransformer", "ollama"],
+    "total_runtime_seconds": 0.05,
+    "modules_used": [
+      "mock_pipeline"
+    ],
     "errors": []
   }
 }

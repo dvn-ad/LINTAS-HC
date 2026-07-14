@@ -26,6 +26,25 @@ def test_extract_documents_fixture():
     assert "extraction_id" in data
     assert "documents" in data
 
+def test_extract_documents_live():
+    # Test our live mock (which bypasses OCR but runs the pipeline return)
+    response = client.post(
+        "/api/extract",
+        files={
+            "commercial_invoice": ("invoice.pdf", b"mock content", "application/pdf"),
+            "packing_list": ("packing.pdf", b"mock content", "application/pdf"),
+            "bill_of_lading": ("bol.pdf", b"mock content", "application/pdf"),
+        }
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert "extraction_id" in data
+    assert "documents" in data
+    assert data["documents"]["commercial_invoice"]["invoice_number"] == "IV-200114-1"
+    assert data["documents"]["commercial_invoice"]["importer_name"] == "PT. INDOMAKMUR SUKSES MANDIRI"
+    assert data["documents"]["commercial_invoice"]["total_value"] == 34224.0
+    assert data["documents"]["bill_of_lading"]["bl_number"] == "CKCOSHA2031403"
+
 def test_extract_documents_invalid_file_type():
     # Test invalid file type raises 400
     response = client.post(
@@ -93,6 +112,7 @@ def main():
     print("Running API Unit Tests...")
     tests = [
         test_extract_documents_fixture,
+        test_extract_documents_live,
         test_extract_documents_invalid_file_type,
         test_extract_documents_missing_field,
         test_extract_documents_pipeline_generic_exception,

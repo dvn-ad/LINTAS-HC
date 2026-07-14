@@ -77,11 +77,11 @@ export function CeisaSubmitModal({
   const registrationNo =
     typeof ceisa_payload.registration_no === "string"
       ? ceisa_payload.registration_no
-      : null;
+      : (typeof ceisa_ack.registration_no === "string" ? ceisa_ack.registration_no : null);
   const ajuNumber =
-    typeof ceisa_payload.nomor_aju === "string"
-      ? ceisa_payload.nomor_aju
-      : null;
+    typeof ceisa_payload.nomorAju === "string"
+      ? ceisa_payload.nomorAju
+      : (typeof ceisa_payload.nomor_aju === "string" ? ceisa_payload.nomor_aju : null);
 
   function downloadJson() {
     const blob = new Blob([JSON.stringify(response, null, 2)], {

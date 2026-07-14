@@ -42,24 +42,17 @@ export function ExtractedFieldsTab({
         <span className="w-[90px] shrink-0 text-right">Confidence</span>
       </div>
 
-      {groups.map((group) => (
-        <div key={group.title}>
-          <div className="bg-elevated px-5 py-2 text-xs font-medium text-muted-foreground">
-            {group.title}
-          </div>
-          {group.rows.map((row, i) => (
-            <ConfidenceField
-              key={`${group.title}-${i}`}
-              {...row}
-              readOnly={readOnly}
-              onChange={
-                onFieldChange
-                  ? (val) => onFieldChange(row.documentKey, row.fieldKey, val, row.itemIndex)
-                  : undefined
-              }
-            />
-          ))}
-        </div>
+      {groups.flatMap((group) => group.rows).map((row, i) => (
+        <ConfidenceField
+          key={`${row.documentKey}-${row.fieldKey}-${i}`}
+          {...row}
+          readOnly={readOnly}
+          onChange={
+            onFieldChange
+              ? (val) => onFieldChange(row.documentKey, row.fieldKey, val, row.itemIndex)
+              : undefined
+          }
+        />
       ))}
     </div>
   );

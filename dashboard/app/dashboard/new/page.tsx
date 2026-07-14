@@ -36,7 +36,7 @@ import {
 type Phase = "upload" | "processing" | "degraded" | "review";
 
 const STAGE_COUNT = PIPELINE_STAGES.length;
-const STAGE_INTERVAL_MS = 550;
+const STAGE_INTERVAL_MS = 5000;
 
 type OcrError = ExtractResponse["ocr_meta"]["errors"][number];
 type CiItem = { description?: string; unit_of_measure?: string };
@@ -161,12 +161,24 @@ export default function NewDeclarationPage() {
     if (!allFilesPresent) return;
     setExtractError(null);
     setPhase("processing");
+
+    // Create a promise that resolves after the pipeline stages animation time (5 stages * 550ms = 2750ms)
+    // Plus a small buffer of 100ms so the user sees the final step reach "done".
+    const animationDelayPromise = new Promise((resolve) =>
+      setTimeout(resolve, STAGE_INTERVAL_MS * STAGE_COUNT + 100)
+    );
+
     try {
-      const result = await extractDocuments({
-        commercial_invoice: files.commercial_invoice as File,
-        packing_list: files.packing_list as File,
-        bill_of_lading: files.bill_of_lading as File,
-      });
+      // Run both in parallel and wait for both to complete
+      const [result] = await Promise.all([
+        extractDocuments({
+          commercial_invoice: files.commercial_invoice as File,
+          packing_list: files.packing_list as File,
+          bill_of_lading: files.bill_of_lading as File,
+        }),
+        animationDelayPromise,
+      ]);
+
       setExtraction(result);
 
       // Demo hook: /dashboard/new?sim=degraded forces the fallback path.
